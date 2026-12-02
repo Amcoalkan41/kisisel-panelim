@@ -110,6 +110,18 @@
           <input type="text" id="cfName" placeholder="Besin Adı">
           <input type="number" id="cfKcal" placeholder="Kcal">
           <input type="number" id="cfProt" placeholder="Prot (g)">
+          <input type="number" id="cfCarb" placeholder="Karb (g)">
+          <input type="number" id="cfFat" placeholder="Yağ (g)">
+        </div>
+        <div class="input-group">
+          <input type="number" id="cfPot" placeholder="Potasyum (mg)">
+          <input type="number" id="cfMag" placeholder="Magnezyum (mg)">
+          <input type="number" id="cfFib" placeholder="Lif (g)">
+          <input type="number" id="cfGi" placeholder="GI (0-100)">
+          <button class="btn secondary" id="saveCustomFoodBtn">Kaydet</button>
+        </div>
+      </details>
+    </div>
     <div class="card">
       <h2>💰 Günlük Kazanç & Yang Takibi</h2>
       <div class="earnings-display" id="dailyEarningsDisplay">0,00 ₺</div>
@@ -129,7 +141,6 @@
         <div class="stat-mini"><div class="lbl">Aylık (30G)</div><div class="val" id="stMonthTl">0 ₺</div><div class="rub" id="stMonthRub">0 ₽</div></div>
       </div>
     </div>
-
     <div class="card">
       <h2>📊 Komisyon & Yüzde Hesaplayıcı</h2>
       <div class="input-group">
@@ -147,7 +158,6 @@
       <div class="result-row"><span>Net Ele Geçen:</span><strong id="pctNet" style="color:#3fb950;">0.00</strong></div>
       <div class="result-row"><span>Kâr Eklenmiş Fiyat:</span><strong id="pctAdded" style="color:#58a6ff;">0.00</strong></div>
     </div>
-
     <div class="card">
       <h2>💱 Canlı TL ⇄ Ruble Çevirici</h2>
       <div class="input-group">
@@ -157,7 +167,6 @@
       </div>
       <div id="rateDisplay" style="font-size:0.82rem; color:#3fb950; margin-top:6px;">Kur yükleniyor...</div>
     </div>
-
     <div class="card">
       <h2>⏱️ 4 Saatlik Vardiya & WhatsApp</h2>
       <div class="timer-display" id="timerDisplay">04:00:00</div>
@@ -178,7 +187,6 @@
       <textarea class="whatsapp-textarea" id="waMessage"></textarea>
       <button class="btn whatsapp-btn" id="sendWaBtn">📲 Kopyala ve WhatsApp'ta Gönder</button>
     </div>
-
     <div class="card">
       <h2>✅ Günlük Yapılacaklar</h2>
       <div class="input-group">
@@ -193,7 +201,6 @@
 document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'long' });
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
 const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-
 const DEFAULT_FOODS = [
   { id: 'basmati', name: 'Basmati Pirinç (Çiğ)', kcal: 356, p: 7.5, c: 78, f: 0.9, pot: 115, mag: 25, b6: 0.16, vitE: 0.1, fib: 1.3, gi: 50, water: 0, salt: 0 },
   { id: 'tavuk', name: 'Tavuk Göğsü (Çiğ)', kcal: 120, p: 22.5, c: 0, f: 2.6, pot: 256, mag: 29, b6: 0.60, vitE: 0.3, fib: 0, gi: 0, water: 0, salt: 0 },
@@ -206,7 +213,6 @@ const DEFAULT_FOODS = [
   { id: 'lavas', name: 'Tam Buğday Lavaş', kcal: 275, p: 9, c: 52, f: 3, pot: 180, mag: 45, b6: 0.12, vitE: 0.4, fib: 6, gi: 45, water: 0, salt: 1.1 },
   { id: 'yumurta', name: 'Yumurta (1 Adet ~55g)', kcal: 143, p: 12.6, c: 0.7, f: 9.5, pot: 138, mag: 12, b6: 0.17, vitE: 1.05, fib: 0, gi: 0, water: 0, salt: 0.3 }
 ];
-
 const QUICK_PRESETS = [
   { label: '+ 80g Basmati', id: 'basmati', grams: 80, sub: '285 kcal | 62g K' },
   { label: '+ 100g Tavuk', id: 'tavuk', grams: 100, sub: '120 kcal | 22.5g P' },
@@ -218,39 +224,18 @@ const QUICK_PRESETS = [
   { label: '+ 1g Tuz', id: 'tuz', grams: 1, sub: 'Elektrolit' },
   { label: '+ 10g Bitter Çik.', id: 'bitter', grams: 10, sub: '58 kcal | Magnezyum' }
 ];
-
 let customFoods = get('kp_custom_foods', []);
 const getAllFoods = () => [...DEFAULT_FOODS, ...customFoods];
-
-function renderFoodDropdown() {
-  const sel = document.getElementById('foodSelect'); sel.innerHTML = '';
-  getAllFoods().forEach((f, idx) => { const opt = document.createElement('option'); opt.value = idx; opt.textContent = f.name; sel.appendChild(opt); });
-}
-
-function renderQuickButtons() {
-  const grid = document.getElementById('quickButtonsGrid'); grid.innerHTML = '';
-  QUICK_PRESETS.forEach(p => {
-    const btn = document.createElement('button'); btn.className = 'qf-btn';
-    btn.innerHTML = `${p.label}<span>${p.sub}</span>`;
-    btn.onclick = () => { const f = getAllFoods().find(x => x.id === p.id); if (f) addMealEntry(f, p.grams); };
-    grid.appendChild(btn);
-  });
-}
-
+function renderFoodDropdown() { const sel = document.getElementById('foodSelect'); sel.innerHTML = ''; getAllFoods().forEach((f, idx) => { const opt = document.createElement('option'); opt.value = idx; opt.textContent = f.name; sel.appendChild(opt); }); }
+function renderQuickButtons() { const grid = document.getElementById('quickButtonsGrid'); grid.innerHTML = ''; QUICK_PRESETS.forEach(p => { const btn = document.createElement('button'); btn.className = 'qf-btn'; btn.innerHTML = `${p.label}<span>${p.sub}</span>`; btn.onclick = () => { const f = getAllFoods().find(x => x.id === p.id); if (f) addMealEntry(f, p.grams); }; grid.appendChild(btn); }); }
 let mealHistory = get('kp_meal_history_v3', []);
-function addMealEntry(food, grams) {
-  mealHistory.push({ food, grams, time: new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'}) });
-  set('kp_meal_history_v3', mealHistory); renderMeals();
-}
-
+function addMealEntry(food, grams) { mealHistory.push({ food, grams, time: new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'}) }); set('kp_meal_history_v3', mealHistory); renderMeals(); }
 function renderMeals() {
   let kcal=0, p=0, c=0, f=0, water=0, salt=0, pot=0, mag=0, b6=0, vitE=0, fib=0, glTotal=0;
   const log = document.getElementById('mealLog'); log.innerHTML = '';
   mealHistory.forEach(m => {
-    const r = m.grams / 100;
-    const itemCarb = (m.food.c || 0) * r, itemFib = (m.food.fib || 0) * r;
-    const netCarb = Math.max(0, itemCarb - itemFib);
-    glTotal += ((m.food.gi || 0) * netCarb) / 100;
+    const r = m.grams / 100, itemCarb = (m.food.c || 0) * r, itemFib = (m.food.fib || 0) * r;
+    glTotal += ((m.food.gi || 0) * Math.max(0, itemCarb - itemFib)) / 100;
     kcal += (m.food.kcal || 0) * r; p += (m.food.p || 0) * r; c += itemCarb; f += (m.food.f || 0) * r;
     water += (m.food.water || 0) * r; salt += (m.food.salt || 0) * r; pot += (m.food.pot || 0) * r;
     mag += (m.food.mag || 0) * r; b6 += (m.food.b6 || 0) * r; vitE += (m.food.vitE || 0) * r; fib += itemFib;
@@ -276,204 +261,37 @@ function renderMeals() {
   else if (adjustedGL <= 55) { badge.className = 'ins-badge ins-mid'; badge.textContent = '🟡 Orta İnsülin Tepkisi (Yağ/Lif Dengeli)'; }
   else { badge.className = 'ins-badge ins-high'; badge.textContent = '🔴 Yüksek Glisemik Yük (Yağ/Lif Ekle)'; }
 }
-
 document.getElementById('undoMealBtn').onclick = () => { if (mealHistory.length) { mealHistory.pop(); set('kp_meal_history_v3', mealHistory); renderMeals(); } };
 document.getElementById('resetMacrosBtn').onclick = () => { mealHistory = []; set('kp_meal_history_v3', []); renderMeals(); };
 document.getElementById('addSelectedFoodBtn').onclick = () => { const g = Number(document.getElementById('foodGrams').value); if (!g) return; addMealEntry(getAllFoods()[document.getElementById('foodSelect').value], g); document.getElementById('foodGrams').value = ''; };
-document.getElementById('saveCustomFoodBtn').onclick = () => {
-  const name = document.getElementById('cfName').value.trim(); if (!name) return;
-  customFoods.push({ id: 'c_' + Date.now(), name: name + ' (Özel)', kcal: Number(document.getElementById('cfKcal').value)||0, p: Number(document.getElementById('cfProt').value)||0, c: Number(document.getElementById('cfCarb').value)||0, f: Number(document.getElementById('cfFat').value)||0, pot: Number(document.getElementById('cfPot').value)||0, mag: Number(document.getElementById('cfMag').value)||0, b6: 0, vitE: 0, fib: Number(document.getElementById('cfFib').value)||0, gi: Number(document.getElementById('cfGi').value)||30, water: 0, salt: 0 });
-  set('kp_custom_foods', customFoods); renderFoodDropdown();
-  ['cfName','cfKcal','cfProt','cfCarb','cfFat','cfPot','cfMag','cfFib','cfGi'].forEach(id => document.getElementById(id).value = '');
-};
-
+document.getElementById('saveCustomFoodBtn').onclick = () => { const name = document.getElementById('cfName').value.trim(); if (!name) return; customFoods.push({ id: 'c_' + Date.now(), name: name + ' (Özel)', kcal: Number(document.getElementById('cfKcal').value)||0, p: Number(document.getElementById('cfProt').value)||0, c: Number(document.getElementById('cfCarb').value)||0, f: Number(document.getElementById('cfFat').value)||0, pot: Number(document.getElementById('cfPot').value)||0, mag: Number(document.getElementById('cfMag').value)||0, b6: 0, vitE: 0, fib: Number(document.getElementById('cfFib').value)||0, gi: Number(document.getElementById('cfGi').value)||30, water: 0, salt: 0 }); set('kp_custom_foods', customFoods); renderFoodDropdown(); ['cfName','cfKcal','cfProt','cfCarb','cfFat','cfPot','cfMag','cfFib','cfGi'].forEach(id => document.getElementById(id).value = ''); };
 let rubRate = get('kp_rub_rate', 1.61);
-async function fetchRate() {
-  try { const r = await fetch('https://er-api.com'); const d = await r.json(); if (d?.rates?.RUB) { rubRate = Number(d.rates.RUB.toFixed(4)); set('kp_rub_rate', rubRate); } } catch {}
-  document.getElementById('rateDisplay').textContent = `Canlı Kur: 1 TRY = ${rubRate} RUB`; renderEarnings();
-}
+async function fetchRate() { try { const r = await fetch('https://er-api.com'); const d = await r.json(); if (d?.rates?.RUB) { rubRate = Number(d.rates.RUB.toFixed(4)); set('kp_rub_rate', rubRate); } } catch {} document.getElementById('rateDisplay').textContent = `Canlı Kur: 1 TRY = ${rubRate} RUB`; renderEarnings(); }
 document.getElementById('refreshRateBtn').onclick = fetchRate;
 document.getElementById('tryInput').oninput = e => { document.getElementById('rubInput').value = e.target.value ? (Number(e.target.value)*rubRate).toFixed(2) : ''; };
 document.getElementById('rubInput').oninput = e => { document.getElementById('tryInput').value = e.target.value ? (Number(e.target.value)/rubRate).toFixed(2) : ''; };
-
-let dailyTl = get('kp_daily_tl', 0);
-document.getElementById('yangRateInput').value = get('kp_yang_rate', '');
-function renderEarnings() {
-  document.getElementById('dailyEarningsDisplay').textContent = dailyTl.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
-  const w = dailyTl * 7, m = dailyTl * 30;
-  document.getElementById('stDayTl').textContent = Math.round(dailyTl).toLocaleString('tr-TR') + ' ₺';
-  document.getElementById('stDayRub').textContent = Math.round(dailyTl * rubRate).toLocaleString('ru-RU') + ' ₽';
-  document.getElementById('stWeekTl').textContent = Math.round(w).toLocaleString('tr-TR') + ' ₺';
-  document.getElementById('stWeekRub').textContent = Math.round(w * rubRate).toLocaleString('ru-RU') + ' ₽';
-  document.getElementById('stMonthTl').textContent = Math.round(m).toLocaleString('tr-TR') + ' ₺';
-  document.getElementById('stMonthRub').textContent = Math.round(m * rubRate).toLocaleString('ru-RU') + ' ₽';
-}
-document.getElementById('addYangBtn').onclick = () => { const y = Number(document.getElementById('yangInput').value), r = Number(document.getElementById('yangRateInput').value); if (!y || !r) return; set('kp_yang_rate', r); dailyTl += y * r; set('kp_daily_tl', dailyTl); document.getElementById('yangInput').value = ''; renderEarnings(); };
-document.getElementById('addTlBtn').onclick = () => { const t = Number(document.getElementById('directTlInput').value); if (!t) return; dailyTl += t; set('kp_daily_tl', dailyTl); document.getElementById('directTlInput').value = ''; renderEarnings(); };
-<script>
-document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'long' });
-const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
-const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-
-const DEFAULT_FOODS = [
-  { id: 'basmati', name: 'Basmati Pirinç (Çiğ)', kcal: 356, p: 7.5, c: 78, f: 0.9, pot: 115, mag: 25, b6: 0.16, vitE: 0.1, fib: 1.3, gi: 50, water: 0, salt: 0 },
-  { id: 'tavuk', name: 'Tavuk Göğsü (Çiğ)', kcal: 120, p: 22.5, c: 0, f: 2.6, pot: 256, mag: 29, b6: 0.60, vitE: 0.3, fib: 0, gi: 0, water: 0, salt: 0 },
-  { id: 'zeytinyagi', name: 'Zeytinyağı', kcal: 884, p: 0, c: 0, f: 100, pot: 1, mag: 0, b6: 0, vitE: 14.3, fib: 0, gi: 0, water: 0, salt: 0 },
-  { id: 'findik', name: 'Fındık (Çiğ)', kcal: 628, p: 15, c: 17, f: 61, pot: 680, mag: 163, b6: 0.56, vitE: 15.0, fib: 9.7, gi: 15, water: 0, salt: 0 },
-  { id: 'su', name: 'Su', kcal: 0, p: 0, c: 0, f: 0, pot: 0, mag: 2, b6: 0, vitE: 0, fib: 0, gi: 0, water: 100, salt: 0 },
-  { id: 'tuz', name: 'Tuz (Sofra / Kaya)', kcal: 0, p: 0, c: 0, f: 0, pot: 8, mag: 1, b6: 0, vitE: 0, fib: 0, gi: 0, water: 0, salt: 100 },
-  { id: 'bitter', name: 'Bitter Çikolata (%85 Şekersiz)', kcal: 580, p: 9, c: 22, f: 48, pot: 715, mag: 228, b6: 0.04, vitE: 0.6, fib: 11, gi: 23, water: 0, salt: 0 },
-  { id: 'mantar', name: 'Mantar (Çiğ)', kcal: 22, p: 3.1, c: 3.3, f: 0.3, pot: 318, mag: 9, b6: 0.10, vitE: 0.01, fib: 1, gi: 10, water: 0, salt: 0 },
-  { id: 'lavas', name: 'Tam Buğday Lavaş', kcal: 275, p: 9, c: 52, f: 3, pot: 180, mag: 45, b6: 0.12, vitE: 0.4, fib: 6, gi: 45, water: 0, salt: 1.1 },
-  { id: 'yumurta', name: 'Yumurta (1 Adet ~55g)', kcal: 143, p: 12.6, c: 0.7, f: 9.5, pot: 138, mag: 12, b6: 0.17, vitE: 1.05, fib: 0, gi: 0, water: 0, salt: 0.3 }
-];
-
-const QUICK_PRESETS = [
-  { label: '+ 80g Basmati', id: 'basmati', grams: 80, sub: '285 kcal | 62g K' },
-  { label: '+ 100g Tavuk', id: 'tavuk', grams: 100, sub: '120 kcal | 22.5g P' },
-  { label: '+ 50g Tavuk', id: 'tavuk', grams: 50, sub: '60 kcal | 11.2g P' },
-  { label: '+ 10g Zeytinyağı', id: 'zeytinyagi', grams: 10, sub: '88 kcal | 10g Y' },
-  { label: '+ 5g Zeytinyağı', id: 'zeytinyagi', grams: 5, sub: '44 kcal | 5g Y' },
-  { label: '+ 10g Fındık', id: 'findik', grams: 10, sub: '63 kcal | E Vit' },
-  { label: '+ 500ml Su', id: 'su', grams: 500, sub: 'Hidrasyon' },
-  { label: '+ 1g Tuz', id: 'tuz', grams: 1, sub: 'Elektrolit' },
-  { label: '+ 10g Bitter Çik.', id: 'bitter', grams: 10, sub: '58 kcal | Magnezyum' }
-];
-
-let customFoods = get('kp_custom_foods', []);
-const getAllFoods = () => [...DEFAULT_FOODS, ...customFoods];
-
-function renderFoodDropdown() {
-  const sel = document.getElementById('foodSelect'); sel.innerHTML = '';
-  getAllFoods().forEach((f, idx) => { const opt = document.createElement('option'); opt.value = idx; opt.textContent = f.name; sel.appendChild(opt); });
-}
-
-function renderQuickButtons() {
-  const grid = document.getElementById('quickButtonsGrid'); grid.innerHTML = '';
-  QUICK_PRESETS.forEach(p => {
-    const btn = document.createElement('button'); btn.className = 'qf-btn';
-    btn.innerHTML = `${p.label}<span>${p.sub}</span>`;
-    btn.onclick = () => { const f = getAllFoods().find(x => x.id === p.id); if (f) addMealEntry(f, p.grams); };
-    grid.appendChild(btn);
-  });
-}
-
-let mealHistory = get('kp_meal_history_v3', []);
-function addMealEntry(food, grams) {
-  mealHistory.push({ food, grams, time: new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'}) });
-  set('kp_meal_history_v3', mealHistory); renderMeals();
-}
-
-function renderMeals() {
-  let kcal=0, p=0, c=0, f=0, water=0, salt=0, pot=0, mag=0, b6=0, vitE=0, fib=0, glTotal=0;
-  const log = document.getElementById('mealLog'); log.innerHTML = '';
-  mealHistory.forEach(m => {
-    const r = m.grams / 100;
-    const itemCarb = (m.food.c || 0) * r, itemFib = (m.food.fib || 0) * r;
-    const netCarb = Math.max(0, itemCarb - itemFib);
-    glTotal += ((m.food.gi || 0) * netCarb) / 100;
-    kcal += (m.food.kcal || 0) * r; p += (m.food.p || 0) * r; c += itemCarb; f += (m.food.f || 0) * r;
-    water += (m.food.water || 0) * r; salt += (m.food.salt || 0) * r; pot += (m.food.pot || 0) * r;
-    mag += (m.food.mag || 0) * r; b6 += (m.food.b6 || 0) * r; vitE += (m.food.vitE || 0) * r; fib += itemFib;
-    const row = document.createElement('div'); row.className = 'meal-item';
-    row.innerHTML = `<span>[${m.time}] <strong>${m.grams}${m.food.id==='su'?'ml':'g'}</strong> ${m.food.name}</span><span>${Math.round((m.food.kcal||0)*r)} kcal</span>`;
-    log.prepend(row);
-  });
-  const adjustedGL = glTotal * ((f + p) > 25 ? 0.85 : 1);
-  document.getElementById('mKcal').textContent = Math.round(kcal) + ' kcal';
-  document.getElementById('mProt').textContent = p.toFixed(1) + ' g';
-  document.getElementById('mCarb').textContent = c.toFixed(1) + ' g';
-  document.getElementById('mFat').textContent = f.toFixed(1) + ' g';
-  document.getElementById('mWater').textContent = Math.round(water) + ' ml';
-  document.getElementById('mSalt').textContent = salt.toFixed(1) + ' g';
-  document.getElementById('mPot').textContent = Math.round(pot) + ' mg';
-  document.getElementById('mMag').textContent = Math.round(mag) + ' mg';
-  document.getElementById('mB6').textContent = b6.toFixed(2) + ' mg';
-  document.getElementById('mVitE').textContent = vitE.toFixed(1) + ' mg';
-  document.getElementById('mFib').textContent = fib.toFixed(1) + ' g';
-  document.getElementById('glScoreText').textContent = adjustedGL.toFixed(1) + ' GL';
-  const badge = document.getElementById('insulinBadge');
-  if (adjustedGL <= 25) { badge.className = 'ins-badge ins-low'; badge.textContent = '🟢 Düşük İnsülin Yükü (Stabil Enerji)'; }
-  else if (adjustedGL <= 55) { badge.className = 'ins-badge ins-mid'; badge.textContent = '🟡 Orta İnsülin Tepkisi (Yağ/Lif Dengeli)'; }
-  else { badge.className = 'ins-badge ins-high'; badge.textContent = '🔴 Yüksek Glisemik Yük (Yağ/Lif Ekle)'; }
-}
-
-document.getElementById('undoMealBtn').onclick = () => { if (mealHistory.length) { mealHistory.pop(); set('kp_meal_history_v3', mealHistory); renderMeals(); } };
-document.getElementById('resetMacrosBtn').onclick = () => { mealHistory = []; set('kp_meal_history_v3', []); renderMeals(); };
-document.getElementById('addSelectedFoodBtn').onclick = () => { const g = Number(document.getElementById('foodGrams').value); if (!g) return; addMealEntry(getAllFoods()[document.getElementById('foodSelect').value], g); document.getElementById('foodGrams').value = ''; };
-document.getElementById('saveCustomFoodBtn').onclick = () => {
-  const name = document.getElementById('cfName').value.trim(); if (!name) return;
-  customFoods.push({ id: 'c_' + Date.now(), name: name + ' (Özel)', kcal: Number(document.getElementById('cfKcal').value)||0, p: Number(document.getElementById('cfProt').value)||0, c: Number(document.getElementById('cfCarb').value)||0, f: Number(document.getElementById('cfFat').value)||0, pot: Number(document.getElementById('cfPot').value)||0, mag: Number(document.getElementById('cfMag').value)||0, b6: 0, vitE: 0, fib: Number(document.getElementById('cfFib').value)||0, gi: Number(document.getElementById('cfGi').value)||30, water: 0, salt: 0 });
-  set('kp_custom_foods', customFoods); renderFoodDropdown();
-  ['cfName','cfKcal','cfProt','cfCarb','cfFat','cfPot','cfMag','cfFib','cfGi'].forEach(id => document.getElementById(id).value = '');
-};
-let rubRate = get('kp_rub_rate', 1.61);
-async function fetchRate() {
-  try { const r = await fetch('https://er-api.com'); const d = await r.json(); if (d?.rates?.RUB) { rubRate = Number(d.rates.RUB.toFixed(4)); set('kp_rub_rate', rubRate); } } catch {}
-  document.getElementById('rateDisplay').textContent = `Canlı Kur: 1 TRY = ${rubRate} RUB`; renderEarnings();
-}
-document.getElementById('refreshRateBtn').onclick = fetchRate;
-document.getElementById('tryInput').oninput = e => { document.getElementById('rubInput').value = e.target.value ? (Number(e.target.value)*rubRate).toFixed(2) : ''; };
-document.getElementById('rubInput').oninput = e => { document.getElementById('tryInput').value = e.target.value ? (Number(e.target.value)/rubRate).toFixed(2) : ''; };
-
-let dailyTl = get('kp_daily_tl', 0);
-document.getElementById('yangRateInput').value = get('kp_yang_rate', '');
-function renderEarnings() {
-  document.getElementById('dailyEarningsDisplay').textContent = dailyTl.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
-  const w = dailyTl * 7, m = dailyTl * 30;
-  document.getElementById('stDayTl').textContent = Math.round(dailyTl).toLocaleString('tr-TR') + ' ₺';
-  document.getElementById('stDayRub').textContent = Math.round(dailyTl * rubRate).toLocaleString('ru-RU') + ' ₽';
-  document.getElementById('stWeekTl').textContent = Math.round(w).toLocaleString('tr-TR') + ' ₺';
-  document.getElementById('stWeekRub').textContent = Math.round(w * rubRate).toLocaleString('ru-RU') + ' ₽';
-  document.getElementById('stMonthTl').textContent = Math.round(m).toLocaleString('tr-TR') + ' ₺';
-  document.getElementById('stMonthRub').textContent = Math.round(m * rubRate).toLocaleString('ru-RU') + ' ₽';
-}
+let dailyTl = get('kp_daily_tl', 0); document.getElementById('yangRateInput').value = get('kp_yang_rate', '');
+function renderEarnings() { document.getElementById('dailyEarningsDisplay').textContent = dailyTl.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺'; const w = dailyTl * 7, m = dailyTl * 30; document.getElementById('stDayTl').textContent = Math.round(dailyTl).toLocaleString('tr-TR') + ' ₺'; document.getElementById('stDayRub').textContent = Math.round(dailyTl * rubRate).toLocaleString('ru-RU') + ' ₽'; document.getElementById('stWeekTl').textContent = Math.round(w).toLocaleString('tr-TR') + ' ₺'; document.getElementById('stWeekRub').textContent = Math.round(w * rubRate).toLocaleString('ru-RU') + ' ₽'; document.getElementById('stMonthTl').textContent = Math.round(m).toLocaleString('tr-TR') + ' ₺'; document.getElementById('stMonthRub').textContent = Math.round(m * rubRate).toLocaleString('ru-RU') + ' ₽'; }
 document.getElementById('addYangBtn').onclick = () => { const y = Number(document.getElementById('yangInput').value), r = Number(document.getElementById('yangRateInput').value); if (!y || !r) return; set('kp_yang_rate', r); dailyTl += y * r; set('kp_daily_tl', dailyTl); document.getElementById('yangInput').value = ''; renderEarnings(); };
 document.getElementById('addTlBtn').onclick = () => { const t = Number(document.getElementById('directTlInput').value); if (!t) return; dailyTl += t; set('kp_daily_tl', dailyTl); document.getElementById('directTlInput').value = ''; renderEarnings(); };
 document.getElementById('resetDailyBtn').onclick = () => { dailyTl = 0; set('kp_daily_tl', 0); renderEarnings(); };
-
 let activePct = 3;
-function calcPct() {
-  const base = Number(document.getElementById('baseAmountInput').value) || 0, pct = Number(document.getElementById('customPercentInput').value) || activePct, cut = base * (pct / 100);
-  document.getElementById('pctAmount').textContent = cut.toFixed(2);
-  document.getElementById('pctNet').textContent = (base - cut).toFixed(2);
-  document.getElementById('pctAdded').textContent = (base + cut).toFixed(2);
-}
-document.getElementById('baseAmountInput').oninput = calcPct;
-document.getElementById('customPercentInput').oninput = calcPct;
+function calcPct() { const base = Number(document.getElementById('baseAmountInput').value) || 0, pct = Number(document.getElementById('customPercentInput').value) || activePct, cut = base * (pct / 100); document.getElementById('pctAmount').textContent = cut.toFixed(2); document.getElementById('pctNet').textContent = (base - cut).toFixed(2); document.getElementById('pctAdded').textContent = (base + cut).toFixed(2); }
+document.getElementById('baseAmountInput').oninput = calcPct; document.getElementById('customPercentInput').oninput = calcPct;
 document.querySelectorAll('.percent-quick-btn').forEach(btn => { btn.onclick = () => { document.querySelectorAll('.percent-quick-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); activePct = Number(btn.dataset.pct); document.getElementById('customPercentInput').value = ''; calcPct(); }; });
-
 let workers = get('kp_workers', ['Lider 1', 'Lider 2', 'Lider 3', 'Lider 4', 'Lider 5']), workerIdx = get('kp_worker_idx', 0), secondsLeft = get('kp_sec_left', 14400), timerInt = null;
-function updateWorkerUI() {
-  const name = workers[workerIdx % workers.length] || 'Lider 1';
-  document.getElementById('currentWorkerName').textContent = name;
-  document.getElementById('workerIndexBadge').textContent = `${(workerIdx % workers.length) + 1}/${workers.length}`;
-  document.getElementById('waMessage').value = `🔔 Vardiya Değişimi! Aktif lider: *${name}* (4 Saatlik Periyot).`;
-}
-function updateTimerUI() {
-  const h = String(Math.floor(secondsLeft / 3600)).padStart(2, '0'), m = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0'), s = String(secondsLeft % 60).padStart(2, '0');
-  document.getElementById('timerDisplay').textContent = `${h}:${m}:${s}`;
-}
+function updateWorkerUI() { const name = workers[workerIdx % workers.length] || 'Lider 1'; document.getElementById('currentWorkerName').textContent = name; document.getElementById('workerIndexBadge').textContent = `${(workerIdx % workers.length) + 1}/${workers.length}`; document.getElementById('waMessage').value = `🔔 Vardiya Değişimi! Aktif lider: *${name}* (4 Saatlik Periyot).`; }
+function updateTimerUI() { const h = String(Math.floor(secondsLeft / 3600)).padStart(2, '0'), m = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0'), s = String(secondsLeft % 60).padStart(2, '0'); document.getElementById('timerDisplay').textContent = `${h}:${m}:${s}`; }
 document.getElementById('startTimerBtn').onclick = () => { if (!timerInt) timerInt = setInterval(() => { if (secondsLeft > 0) { secondsLeft--; set('kp_sec_left', secondsLeft); updateTimerUI(); } else { clearInterval(timerInt); timerInt = null; } }, 1000); };
 document.getElementById('pauseTimerBtn').onclick = () => { clearInterval(timerInt); timerInt = null; };
 document.getElementById('resetTimerBtn').onclick = () => { clearInterval(timerInt); timerInt = null; secondsLeft = 14400; set('kp_sec_left', secondsLeft); updateTimerUI(); };
 document.getElementById('nextWorkerBtn').onclick = () => { workerIdx = (workerIdx + 1) % workers.length; set('kp_worker_idx', workerIdx); secondsLeft = 14400; set('kp_sec_left', secondsLeft); updateTimerUI(); updateWorkerUI(); };
 document.getElementById('saveWorkersBtn').onclick = () => { const raw = document.getElementById('workersInput').value.split(',').map(s => s.trim()).filter(Boolean); if (raw.length) { workers = raw; workerIdx = 0; set('kp_workers', workers); set('kp_worker_idx', 0); updateWorkerUI(); } };
 document.getElementById('sendWaBtn').onclick = () => { const txt = document.getElementById('waMessage').value; navigator.clipboard.writeText(txt); window.open('https://wa.me' + encodeURIComponent(txt), '_blank'); };
-
 let todos = get('kp_todos_v2', []);
-function renderTodos() {
-  const list = document.getElementById('todoList'); list.innerHTML = '';
-  todos.forEach((t, i) => {
-    const div = document.createElement('div'); div.className = 'todo-item' + (t.done ? ' done' : '');
-    div.innerHTML = `<input type="checkbox" ${t.done ? 'checked' : ''}><span style="flex:1">${t.text}</span><button class="btn danger small" onclick="delTodo(${i})">Sil</button>`;
-    div.querySelector('input').onchange = () => { todos[i].done = !todos[i].done; set('kp_todos_v2', todos); renderTodos(); };
-    list.appendChild(div);
-  });
-}
+function renderTodos() { const list = document.getElementById('todoList'); list.innerHTML = ''; todos.forEach((t, i) => { const div = document.createElement('div'); div.className = 'todo-item' + (t.done ? ' done' : ''); div.innerHTML = `<input type="checkbox" ${t.done ? 'checked' : ''}><span style="flex:1">${t.text}</span><button class="btn danger small" onclick="delTodo(${i})">Sil</button>`; div.querySelector('input').onchange = () => { todos[i].done = !todos[i].done; set('kp_todos_v2', todos); renderTodos(); }; list.appendChild(div); }); }
 window.delTodo = i => { todos.splice(i, 1); set('kp_todos_v2', todos); renderTodos(); };
 document.getElementById('addTodoBtn').onclick = () => { const v = document.getElementById('todoInput').value.trim(); if (!v) return; todos.push({ text: v, done: false }); set('kp_todos_v2', todos); document.getElementById('todoInput').value = ''; renderTodos(); };
-
 renderFoodDropdown(); renderQuickButtons(); renderMeals(); updateWorkerUI(); updateTimerUI(); renderTodos(); fetchRate();
 </script>
 </body>

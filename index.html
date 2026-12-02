@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kişisel Kontrol Panelim">
+  <meta name="theme-color" content="#0d1117">
+  <title>Kişisel Kontrol Panelim</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: #0d1117; color: #e6edf3; min-height: 100vh; padding: 14px; padding-bottom: 60px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #30363d;
+    }
+    h1 {
+      font-size: 1.4rem; font-weight: 700;
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .date-display { font-size: 0.8rem; color: #8b949e; text-align: right; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card {
+      background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px;
+    }
+    .card.full-width { grid-column: 1 / -1; }
+    .card h2 {
+      font-size: 1rem; font-weight: 600; margin-bottom: 12px; color: #f0f6fc;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .input-group { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    input, select {
+      flex: 1; min-width: 80px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
+      padding: 9px 10px; color: #e6edf3; font-size: 0.88rem;
+    }
+    input:focus, select:focus { outline: none; border-color: #58a6ff; }
+    .btn {
+      background: linear-gradient(135deg, #238636, #2ea043); border: none; border-radius: 6px;
+      padding: 9px 12px; color: white; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.secondary { background: linear-gradient(135deg, #1f6feb, #388bfd); }
+    .btn.warning { background: linear-gradient(135deg, #d29922, #e3b341); color: #0d1117; }
+    .btn.danger { background: linear-gradient(135deg, #da3633, #f85149); }
+    .btn.ghost { background: #21262d; border: 1px solid #30363d; color: #e6edf3; }
+    .btn.small { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* Hızlı Besin Butonları */
+    .quick-food-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; margin-bottom: 14px;
+    }
+    .qf-btn {
+      background: #21262d; border: 1px solid #30363d; border-radius: 8px; padding: 10px 8px;
+      color: #e6edf3; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; transition: all 0.15s;
+    }
+    .qf-btn:active { transform: scale(0.95); background: #2ea043; border-color: #3fb950; color: #fff; }
+    .qf-btn span { font-size: 0.7rem; color: #8b949e; font-weight: 400; }
+
+    /* İnsülin Göstergesi */
+    .insulin-banner {
+      background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .ins-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+    .ins-low { background: rgba(46, 160, 67, 0.2); color: #3fb950; border: 1px solid #2ea043; }
+    .ins-mid { background: rgba(210, 153, 34, 0.2); color: #e3b341; border: 1px solid #d29922; }
+    .ins-high { background: rgba(248, 81, 73, 0.2); color: #f85149; border: 1px solid #da3633; }
+
+    /* Makro & Mikro Kutuları */
+    .macro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .m-card { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 9px; text-align: center; }
+    .m-card .lbl { font-size: 0.72rem; color: #8b949e; }
+    .m-card .val { font-size: 1.05rem; font-weight: 700; margin-top: 3px; }
+    .m-card .sub { font-size: 0.68rem; color: #6e7681; }
+
+    .vitamin-strip {
+      background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 8px 12px;
+      font-size: 0.78rem; color: #a371f7; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .meal-log { max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .meal-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0d1117; border: 1px solid #21262d; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem;
+    }
+    .custom-food-box {
+      margin-top: 12px; padding-top: 12px; border-top: 1px dashed #30363d;
+    }
+
+    /* Diğer Kartlar */
+    .earnings-display {
+      font-size: 1.9rem; font-weight: 700;
+      background: linear-gradient(135deg, #2ea043, #3fb950);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
+    }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat-mini { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 8px; text-align: center; }
+    .stat-mini .lbl { font-size: 0.7rem; color: #8b949e; }
+    .stat-mini .val { font-size: 0.92rem; font-weight: 700; }
+    .stat-mini .rub { font-size: 0.74rem; color: #58a6ff; }
+    .percent-quick-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .percent-quick-btn { background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 6px 10px; color: #e6edf3; font-size: 0.78rem; cursor: pointer; }
+    .percent-quick-btn.active { background: linear-gradient(135deg, #58a6ff, #a371f7); border-color: transparent; }
+    .result-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #21262d; font-size: 0.85rem; }
+    .timer-display {
+      font-size: 2.5rem; font-weight: 700; font-family: monospace; text-align: center;
+      background: linear-gradient(135deg, #58a6ff, #a371f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;
+    }
+    .current-worker { background: #21262d; border: 1px solid #30363d; border-radius: 8px; padding: 8px; margin-top: 10px; text-align: center; }
+    .whatsapp-textarea { width: 100%; min-height: 70px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 8px; color: #e6edf3; font-size: 0.82rem; margin: 10px 0 6px 0; }
+    .whatsapp-btn { width: 100%; background: linear-gradient(135deg, #25d366, #128c7e); }
+    .todo-item { display: flex; align-items: center; gap: 8px; padding: 8px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; margin-bottom: 6px; font-size: 0.88rem; }
+    .todo-item.done span { text-decoration: line-through; color: #8b949e; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>⚡ Kişisel Kontrol Panelim</h1>
+    <div class="date-display" id="dateDisplay"></div>
+  </header>
+
+  <div class="grid">
+
+    <!-- 1. GELISMIS BESLENME, INSULIN, MAKRO & VITAMIN ASISTANI -->
+    <div class="card full-width">
+      <h2>
+        <span>🥗 İnsülin & Makro/Mikro Besin Asistanı (Çiğ Gramaj)</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn warning small" id="undoMealBtn">↩️ Geri Al</button>
+          <button class="btn danger small" id="resetMacrosBtn">Sıfırla</button>
+        </div>
+      </h2>
+
+      <!-- Tek Dokunuşlu Hızlı Ekleme Butonları -->
+      <div class="quick-food-grid" id="quickButtonsGrid"></div>
+
+      <!-- İnsülin Direnci & Glisemik Yük Analizi -->
+      <div class="insulin-banner">
+        <div>
+          <strong style="font-size:0.85rem;">🩸 İnsülin Tepkisi & Glisemik Yük (GL): </strong>
+          <span id="glScoreText" style="font-family:monospace; font-weight:700;">0.0 GL</span>
+        </div>
+        <span class="ins-badge ins-low" id="insulinBadge">🟢 Düşük İnsülin Yükü (Dengeli)</span>
+      </div>
+
+      <!-- Makro, Su ve Tuz Kartları -->
+      <div class="macro-grid">
+        <div class="m-card">
+          <div class="lbl">Kalori</div>
+          <div class="val" id="mKcal" style="color:#58a6ff;">0 kcal</div>
+          <div class="sub">Hedef: 2600</div>
+        </div>
+        <div class="m-card">
+          <div class="lbl">Protein</div>
+          <div class="val" id="mProt" style="color:#3fb950;">0.0 g</div>
+          <div class="sub">Kas Onarımı</div>
+        </div>
+        <div class="m-card">
+          <div class="lbl">Karbonhidrat</div>
+          <div class="val" id="mCarb" style="color:#a371f7;">0.0 g</div>
+          <div class="sub">Net Enerji</div>
+        </div>
+        <div class="m-card">
+          <div class="lbl">Sağlıklı Yağ</div>
+          <div class="val" id="mFat" style="color:#f59e0b;">0.0 g</div>
+          <div class="sub">Hedef: 90-100g</div>
+        </div>
+        <div class="m-card">
+          <div class="lbl">💧 Su Tüketimi</div>
+          <div class="val" id="mWater" style="color:#38bdf8;">0 ml</div>
+          <div class="sub">Hidrasyon</div>
+        </div>
+        <div class="m-card">
+          <div class="lbl">🧂 Tuz (Sodyum)</div>
+          <div class="val" id="mSalt" style="color:#e6edf3;">0.0 g</div>
+          <div class="sub">Elektrolit</div>
+        </div>
+      </div>
+
+      <!-- Vitamin & Mineral Özeti -->
+      <div class="vitamin-strip">
